@@ -1,0 +1,6 @@
+/* Einvoy settings page, on top of the Codeboiler UI kit. */
+.einvoy-wrap .cb { max-width: 1040px; margin-top: 16px; }
+.einvoy-wrap .einvoy-head { margin: 0 0 24px; }
+.einvoy-wrap .einvoy-head .cb-muted { margin-top: 6px; max-width: 70ch; }
+.einvoy-wrap .cb-alert { margin: 0 0 20px; }
+.einvoy-wrap .cb-form-sec { scroll-margin-top: 48px; }

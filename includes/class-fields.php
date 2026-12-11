@@ -1,0 +1,266 @@
+<?php
+/**
+ * Buyer fields at checkout (classic and block checkout) and on the admin order screen.
+ * Both checkouts save to the same order meta: _billing_einvoy_vat_id, _billing_einvoy_buyer_ref and
+ * _billing_einvoy_peppol_id.
+ *
+ * @package Einvoy
+ */
+
+namespace Einvoy;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Fields.
+ */
+class Fields {
+
+	/**
+	 * Field definitions: key => [ setting, block id, meta key ].
+	 *
+	 * @return array
+	 */
+	public static function defs() {
+		return array(
+			'einvoy_vat_id'     => array(
+				'setting'     => 'field_vat',
+				'block'       => 'einvoy/vat-id',
+				'label'       => __( 'VAT ID', 'einvoy' ),
+				'placeholder' => __( 'For business purchases, e.g. BE0123456789', 'einvoy' ),
+			),
+			'einvoy_buyer_ref'  => array(
+				'setting'     => 'field_buyer_ref',
+				'block'       => 'einvoy/buyer-reference',
+				'label'       => __( 'Purchase order or Leitweg-ID', 'einvoy' ),
+				'placeholder' => __( 'Your reference, printed on the invoice', 'einvoy' ),
+			),
+			'einvoy_peppol_id'  => array(
+				'setting'     => 'field_peppol',
+				'block'       => 'einvoy/peppol-id',
+				'label'       => __( 'Peppol ID', 'einvoy' ),
+				'placeholder' => __( 'e.g. 0208:0123456789', 'einvoy' ),
+			),
+		);
+	}
+
+	/**
+	 * Hooks.
+	 */
+	public static function init() {
+		add_filter( 'woocommerce_billing_fields', array( __CLASS__, 'classic' ), 20 );
+		add_action( 'woocommerce_after_checkout_validation', array( __CLASS__, 'validate_classic' ), 10, 2 );
+		add_action( 'woocommerce_init', array( __CLASS__, 'register_block_fields' ) );
+		add_action( 'woocommerce_set_additional_field_value', array( __CLASS__, 'copy_block_value' ), 10, 4 );
+		add_filter( 'woocommerce_admin_billing_fields', array( __CLASS__, 'admin' ) );
+		add_filter( 'woocommerce_order_formatted_billing_address', array( __CLASS__, 'address' ), 10, 2 );
+		add_filter( 'woocommerce_formatted_address_replacements', array( __CLASS__, 'replacements' ), 10, 2 );
+		add_filter( 'woocommerce_localisation_address_formats', array( __CLASS__, 'formats' ) );
+	}
+
+	/**
+	 * Enabled fields.
+	 *
+	 * @return array
+	 */
+	private static function enabled() {
+		$out = array();
+		foreach ( self::defs() as $key => $def ) {
+			if ( Settings::on( $def['setting'] ) ) {
+				$out[ $key ] = $def;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Classic checkout billing fields.
+	 *
+	 * @param array $fields Fields.
+	 * @return array
+	 */
+	public static function classic( $fields ) {
+		$priority = isset( $fields['billing_company']['priority'] ) ? (int) $fields['billing_company']['priority'] : 30;
+		foreach ( self::enabled() as $key => $def ) {
+			++$priority;
+			$fields[ 'billing_' . $key ] = array(
+				'label'       => $def['label'],
+				'placeholder' => $def['placeholder'],
+				'required'    => false,
+				'class'       => array( 'form-row-wide' ),
+				'priority'    => $priority,
+				'autocomplete' => 'off',
+			);
+		}
+		return $fields;
+	}
+
+	/**
+	 * Check the VAT ID and Peppol ID format on classic checkout.
+	 *
+	 * @param array     $data   Posted data.
+	 * @param \WP_Error $errors Errors.
+	 */
+	public static function validate_classic( $data, $errors ) {
+		$vat = isset( $data['billing_einvoy_vat_id'] ) ? (string) $data['billing_einvoy_vat_id'] : '';
+		$msg = self::vat_error( $vat );
+		if ( '' !== $msg ) {
+			$errors->add( 'billing_einvoy_vat_id', $msg );
+		}
+		$pid = isset( $data['billing_einvoy_peppol_id'] ) ? (string) $data['billing_einvoy_peppol_id'] : '';
+		$msg = self::peppol_error( $pid );
+		if ( '' !== $msg ) {
+			$errors->add( 'billing_einvoy_peppol_id', $msg );
+		}
+	}
+
+	/**
+	 * Error text for a VAT ID, or ''.
+	 *
+	 * @param string $vat VAT ID.
+	 * @return string
+	 */
+	public static function vat_error( $vat ) {
+		$vat = Endpoint::clean_vat( $vat );
+		if ( '' === $vat || Endpoint::vat_format_ok( $vat ) ) {
+			return '';
+		}
+		return __( 'The VAT ID does not look right. Start with the country code, for example BE0123456789 or DE123456789.', 'einvoy' );
+	}
+
+	/**
+	 * Error text for a Peppol ID, or ''.
+	 *
+	 * @param string $id Peppol ID.
+	 * @return string
+	 */
+	public static function peppol_error( $id ) {
+		$id = trim( (string) $id );
+		if ( '' === $id ) {
+			return '';
+		}
+		$p = Endpoint::parse( $id );
+		if ( Endpoint::is_peppol( $p[0] ) && '' !== $p[1] ) {
+			return '';
+		}
+		return __( 'A Peppol ID is a four-digit scheme, a colon and the number, for example 0208:0123456789.', 'einvoy' );
+	}
+
+	/**
+	 * Block checkout fields (WooCommerce 8.9 and later).
+	 */
+	public static function register_block_fields() {
+		if ( ! function_exists( 'woocommerce_register_additional_checkout_field' ) ) {
+			return;
+		}
+		foreach ( self::enabled() as $key => $def ) {
+			$args = array(
+				'id'                => $def['block'],
+				'label'             => $def['label'],
+				'optionalLabel'     => $def['label'] . ' ' . __( '(optional)', 'einvoy' ),
+				'location'          => 'order',
+				'type'              => 'text',
+				'required'          => false,
+				'sanitize_callback' => static function ( $value ) {
+					return sanitize_text_field( (string) $value );
+				},
+			);
+			if ( 'einvoy_vat_id' === $key ) {
+				$args['validate_callback'] = static function ( $value ) {
+					$msg = Fields::vat_error( (string) $value );
+					return '' === $msg ? true : new \WP_Error( 'einvoy_vat_id', $msg );
+				};
+			} elseif ( 'einvoy_peppol_id' === $key ) {
+				$args['validate_callback'] = static function ( $value ) {
+					$msg = Fields::peppol_error( (string) $value );
+					return '' === $msg ? true : new \WP_Error( 'einvoy_peppol_id', $msg );
+				};
+			}
+			woocommerce_register_additional_checkout_field( $args );
+		}
+	}
+
+	/**
+	 * Copy a block checkout value to the meta key the classic checkout uses.
+	 *
+	 * @param string $key    Field id.
+	 * @param mixed  $value  Value.
+	 * @param string $group  Group.
+	 * @param object $object Order or customer.
+	 */
+	public static function copy_block_value( $key, $value, $group, $object ) {
+		if ( ! $object instanceof \WC_Order ) {
+			return;
+		}
+		foreach ( self::defs() as $meta => $def ) {
+			if ( $def['block'] === $key ) {
+				$value = sanitize_text_field( (string) $value );
+				if ( 'einvoy_vat_id' === $meta ) {
+					$value = Endpoint::clean_vat( $value );
+				}
+				$object->update_meta_data( '_billing_' . $meta, $value );
+			}
+		}
+	}
+
+	/**
+	 * Admin order billing fields, so the shop can add or fix them.
+	 *
+	 * @param array $fields Fields.
+	 * @return array
+	 */
+	public static function admin( $fields ) {
+		foreach ( self::defs() as $key => $def ) {
+			$fields[ $key ] = array(
+				'label' => $def['label'],
+				'show'  => false,
+			);
+		}
+		return $fields;
+	}
+
+	/**
+	 * Add the VAT ID to the formatted billing address.
+	 *
+	 * @param array     $address Address parts.
+	 * @param \WC_Order $order   Order.
+	 * @return array
+	 */
+	public static function address( $address, $order ) {
+		if ( $order instanceof \WC_Order ) {
+			$address['einvoy_vat_id'] = Order_Source::buyer_vat( $order );
+		}
+		return $address;
+	}
+
+	/**
+	 * Replacement for {einvoy_vat_id}.
+	 *
+	 * @param array $replace Replacements.
+	 * @param array $args    Address.
+	 * @return array
+	 */
+	public static function replacements( $replace, $args ) {
+		$replace['{einvoy_vat_id}'] = ! empty( $args['einvoy_vat_id'] ) ? sprintf(
+			/* translators: %s: VAT ID. */
+			__( 'VAT ID: %s', 'einvoy' ),
+			$args['einvoy_vat_id']
+		) : '';
+		return $replace;
+	}
+
+	/**
+	 * Put {einvoy_vat_id} under {company} in every address format.
+	 *
+	 * @param array $formats Formats.
+	 * @return array
+	 */
+	public static function formats( $formats ) {
+		foreach ( $formats as $country => $format ) {
+			if ( false === strpos( $format, '{einvoy_vat_id}' ) ) {
+				$formats[ $country ] = $format . "\n{einvoy_vat_id}";
+			}
+		}
+		return $formats;
+	}
+}
