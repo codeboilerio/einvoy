@@ -86,8 +86,8 @@ class Cii {
 		$tx = $x->add( $r, 'rsm:SupplyChainTradeTransaction' );
 
 		foreach ( $m['lines'] as $l ) {
-			$li  = $x->add( $tx, 'ram:IncludedSupplyChainTradeLineItem' );
-			$ad  = $x->add( $li, 'ram:AssociatedDocumentLineDocument' );
+			$li = $x->add( $tx, 'ram:IncludedSupplyChainTradeLineItem' );
+			$ad = $x->add( $li, 'ram:AssociatedDocumentLineDocument' );
 			$x->add( $ad, 'ram:LineID', $l['id'] );
 			$pr = $x->add( $li, 'ram:SpecifiedTradeProduct' );
 			$x->add( $pr, 'ram:SellerAssignedID', $l['sku'] );
@@ -158,7 +158,10 @@ class Cii {
 				$x->add( $t, 'ram:RateApplicablePercent', Model::decimal( $g['rate'], 2 ) );
 			}
 		}
-		foreach ( array( 'allowances' => 'false', 'charges' => 'true' ) as $key => $flag ) {
+		foreach ( array(
+			'allowances' => 'false',
+			'charges'    => 'true',
+		) as $key => $flag ) {
 			foreach ( $m[ $key ] as $ac ) {
 				$a  = $x->add( $se, 'ram:SpecifiedTradeAllowanceCharge' );
 				$ci = $x->add( $a, 'ram:ChargeIndicator' );

@@ -56,12 +56,12 @@ class Emails {
 	 *
 	 * @param array  $attachments Paths.
 	 * @param string $email_id    Email id.
-	 * @param mixed  $object      Order or other object.
+	 * @param mixed  $wc_object      Order or other object.
 	 * @param mixed  $email       Email object.
 	 * @return array
 	 */
-	public static function attach( $attachments, $email_id, $object = null, $email = null ) {
-		if ( ! $object instanceof \WC_Order || $object instanceof \WC_Order_Refund ) {
+	public static function attach( $attachments, $email_id, $wc_object = null, $email = null ) {
+		if ( ! $wc_object instanceof \WC_Order || $wc_object instanceof \WC_Order_Refund ) {
 			return $attachments;
 		}
 		if ( ! in_array( $email_id, (array) Settings::get( 'email_ids' ), true ) ) {
@@ -71,7 +71,7 @@ class Emails {
 		if ( ! $formats ) {
 			return $attachments;
 		}
-		$order = $object;
+		$order = $wc_object;
 		if ( ! Documents::get( $order ) ) {
 			// The email may be sent before our status hook runs; issue now when the status qualifies.
 			if ( ! Documents::eligible( $order ) || ! in_array( $order->get_status(), (array) Settings::get( 'issue_on' ), true ) ) {

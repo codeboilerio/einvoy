@@ -430,10 +430,10 @@ class Pdf {
 	 * @return string
 	 */
 	public function output( $icc ) {
-		$this->objects            = array();
-		$catalog                  = $this->reserve();
-		$pages                    = $this->reserve();
-		list( $pdf_date, )        = self::dates( $this->meta['created'] );
+		$this->objects     = array();
+		$catalog           = $this->reserve();
+		$pages             = $this->reserve();
+		list( $pdf_date, ) = self::dates( $this->meta['created'] );
 
 		$font_refs = '';
 		foreach ( array_keys( $this->fonts ) as $key ) {

@@ -68,13 +68,13 @@ class Xml {
 	/**
 	 * Append a child. With a null text it is a container; with an empty string it is skipped.
 	 *
-	 * @param \DOMElement $parent Parent.
+	 * @param \DOMElement $node Parent.
 	 * @param string      $qname  Qualified name.
 	 * @param string|null $text   Text content.
 	 * @param array       $attrs  Attributes; empty values are skipped.
 	 * @return \DOMElement|null
 	 */
-	public function add( \DOMElement $parent, $qname, $text = null, array $attrs = array() ) {
+	public function add( \DOMElement $node, $qname, $text = null, array $attrs = array() ) {
 		if ( null !== $text && '' === trim( (string) $text ) ) {
 			return null;
 		}
@@ -87,7 +87,7 @@ class Xml {
 				$el->setAttribute( $k, (string) $v );
 			}
 		}
-		$parent->appendChild( $el );
+		$node->appendChild( $el );
 		return $el;
 	}
 

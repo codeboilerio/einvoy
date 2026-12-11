@@ -89,12 +89,46 @@ class Settings_Page {
 					'seller_peppol_id'    => array( 'text', __( 'Peppol ID', 'einvoy' ), __( 'Scheme and number, e.g. 0208:0123456789. Leave empty to use your VAT ID.', 'einvoy' ) ),
 					'seller_address1'     => array( 'text', __( 'Address', 'einvoy' ), '', array( 'auto' => 'address-line1' ) ),
 					'seller_address2'     => array( 'text', __( 'Address line 2', 'einvoy' ), '', array( 'auto' => 'address-line2' ) ),
-					'seller_postcode'     => array( 'text', __( 'Postcode', 'einvoy' ), '', array( 'auto' => 'postal-code', 'half' => true ) ),
-					'seller_city'         => array( 'text', __( 'City', 'einvoy' ), '', array( 'auto' => 'address-level2', 'half' => true ) ),
+					'seller_postcode'     => array(
+						'text',
+						__( 'Postcode', 'einvoy' ),
+						'',
+						array(
+							'auto' => 'postal-code',
+							'half' => true,
+						),
+					),
+					'seller_city'         => array(
+						'text',
+						__( 'City', 'einvoy' ),
+						'',
+						array(
+							'auto' => 'address-level2',
+							'half' => true,
+						),
+					),
 					'seller_country'      => array( 'select', __( 'Country', 'einvoy' ), '', $countries ),
 					'contact_name'        => array( 'text', __( 'Contact name', 'einvoy' ), __( 'XRechnung needs a contact name, phone and email.', 'einvoy' ), array( 'auto' => 'name' ) ),
-					'contact_phone'       => array( 'text', __( 'Contact phone', 'einvoy' ), '', array( 'auto' => 'tel', 'half' => true, 'type' => 'tel' ) ),
-					'contact_email'       => array( 'text', __( 'Contact email', 'einvoy' ), '', array( 'auto' => 'email', 'half' => true, 'type' => 'email' ) ),
+					'contact_phone'       => array(
+						'text',
+						__( 'Contact phone', 'einvoy' ),
+						'',
+						array(
+							'auto' => 'tel',
+							'half' => true,
+							'type' => 'tel',
+						),
+					),
+					'contact_email'       => array(
+						'text',
+						__( 'Contact email', 'einvoy' ),
+						'',
+						array(
+							'auto' => 'email',
+							'half' => true,
+							'type' => 'email',
+						),
+					),
 				),
 			),
 			'payment'  => array(
@@ -104,7 +138,15 @@ class Settings_Page {
 					'iban'              => array( 'text', __( 'IBAN', 'einvoy' ), __( 'Needed for bank transfer orders.', 'einvoy' ) ),
 					'bic'               => array( 'text', __( 'BIC', 'einvoy' ), '', array( 'half' => true ) ),
 					'bank_account_name' => array( 'text', __( 'Account holder', 'einvoy' ), '', array( 'half' => true ) ),
-					'due_days'          => array( 'number', __( 'Due after (days)', 'einvoy' ), __( 'For orders not yet paid. 0 leaves the due date out.', 'einvoy' ), array( 'min' => 0, 'max' => 365 ) ),
+					'due_days'          => array(
+						'number',
+						__( 'Due after (days)', 'einvoy' ),
+						__( 'For orders not yet paid. 0 leaves the due date out.', 'einvoy' ),
+						array(
+							'min' => 0,
+							'max' => 365,
+						),
+					),
 					'payment_terms'     => array( 'text', __( 'Payment terms', 'einvoy' ), __( 'Optional text, e.g. "Payable within 14 days without deduction."', 'einvoy' ) ),
 					'paid_as_prepaid'   => array( 'switch', __( 'Show paid orders as paid', 'einvoy' ), __( 'Orders already paid online show the amount as paid, and nothing left to pay.', 'einvoy' ) ),
 				),
@@ -114,7 +156,16 @@ class Settings_Page {
 				__( 'Numbers are given when the invoice is issued, without gaps. Placeholders: {number}, {year}, {yy}, {month}, {order}.', 'einvoy' ),
 				array(
 					'number_format'       => array( 'text', __( 'Format', 'einvoy' ), '', array( 'half' => true ) ),
-					'number_padding'      => array( 'number', __( 'Digits', 'einvoy' ), __( '5 gives 00042.', 'einvoy' ), array( 'min' => 1, 'max' => 12, 'half' => true ) ),
+					'number_padding'      => array(
+						'number',
+						__( 'Digits', 'einvoy' ),
+						__( '5 gives 00042.', 'einvoy' ),
+						array(
+							'min'  => 1,
+							'max'  => 12,
+							'half' => true,
+						),
+					),
 					'next_number'         => array( 'number', __( 'Next number', 'einvoy' ), __( 'Change only when you move from another invoicing tool.', 'einvoy' ), array( 'min' => 1 ) ),
 					'number_reset_yearly' => array( 'switch', __( 'Start again at 1 each year', 'einvoy' ), __( 'Use {year} in the format so numbers stay unique.', 'einvoy' ) ),
 					'issue_on'            => array( 'checks', __( 'Issue the invoice when an order is', 'einvoy' ), '', $status ),
@@ -183,9 +234,9 @@ class Settings_Page {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
-		$s = Settings::all();
+		$s                = Settings::all();
 		$s['next_number'] = Numbering::peek();
-		$saved = isset( $_GET['saved'] ) ? sanitize_key( $_GET['saved'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		$saved            = isset( $_GET['saved'] ) ? sanitize_key( $_GET['saved'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 
 		echo '<div class="wrap einvoy-wrap"><div class="cb" data-theme="light">';
 		echo '<header class="einvoy-head"><h1 class="cb-h1">' . esc_html__( 'E-invoices', 'einvoy' ) . '</h1>';
@@ -295,11 +346,11 @@ class Settings_Page {
 	 */
 	private static function field( $key, array $f, $value ) {
 		list( $type, $label, $hint ) = $f;
-		$opts = isset( $f[3] ) ? $f[3] : array();
-		$id   = 'einvoy-' . str_replace( '_', '-', $key );
-		$name = 'einvoy[' . $key . ']';
-		$hid  = '' !== $hint ? ' aria-describedby="' . esc_attr( $id ) . '-hint"' : '';
-		$h    = '' !== $hint ? '<span class="cb-hint" id="' . esc_attr( $id ) . '-hint">' . esc_html( $hint ) . '</span>' : '';
+		$opts                        = isset( $f[3] ) ? $f[3] : array();
+		$id                          = 'einvoy-' . str_replace( '_', '-', $key );
+		$name                        = 'einvoy[' . $key . ']';
+		$hid                         = '' !== $hint ? ' aria-describedby="' . esc_attr( $id ) . '-hint"' : '';
+		$h                           = '' !== $hint ? '<span class="cb-hint" id="' . esc_attr( $id ) . '-hint">' . esc_html( $hint ) . '</span>' : '';
 
 		if ( 'switch' === $type ) {
 			echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="no">';
@@ -390,7 +441,7 @@ class Settings_Page {
 			$out['bic'] = strtoupper( preg_replace( '/\s+/', '', $out['bic'] ) );
 		}
 		if ( isset( $out['next_number'] ) ) {
-			if ( (int) $out['next_number'] !== Numbering::peek() ) {
+			if ( Numbering::peek() !== (int) $out['next_number'] ) {
 				Numbering::set( (int) $out['next_number'] );
 			}
 			unset( $out['next_number'] );

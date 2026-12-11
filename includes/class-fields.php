@@ -23,19 +23,19 @@ class Fields {
 	 */
 	public static function defs() {
 		return array(
-			'einvoy_vat_id'     => array(
+			'einvoy_vat_id'    => array(
 				'setting'     => 'field_vat',
 				'block'       => 'einvoy/vat-id',
 				'label'       => __( 'VAT ID', 'einvoy' ),
 				'placeholder' => __( 'For business purchases, e.g. BE0123456789', 'einvoy' ),
 			),
-			'einvoy_buyer_ref'  => array(
+			'einvoy_buyer_ref' => array(
 				'setting'     => 'field_buyer_ref',
 				'block'       => 'einvoy/buyer-reference',
 				'label'       => __( 'Purchase order or Leitweg-ID', 'einvoy' ),
 				'placeholder' => __( 'Your reference, printed on the invoice', 'einvoy' ),
 			),
-			'einvoy_peppol_id'  => array(
+			'einvoy_peppol_id' => array(
 				'setting'     => 'field_peppol',
 				'block'       => 'einvoy/peppol-id',
 				'label'       => __( 'Peppol ID', 'einvoy' ),
@@ -84,11 +84,11 @@ class Fields {
 		foreach ( self::enabled() as $key => $def ) {
 			++$priority;
 			$fields[ 'billing_' . $key ] = array(
-				'label'       => $def['label'],
-				'placeholder' => $def['placeholder'],
-				'required'    => false,
-				'class'       => array( 'form-row-wide' ),
-				'priority'    => $priority,
+				'label'        => $def['label'],
+				'placeholder'  => $def['placeholder'],
+				'required'     => false,
+				'class'        => array( 'form-row-wide' ),
+				'priority'     => $priority,
 				'autocomplete' => 'off',
 			);
 		}
@@ -186,10 +186,10 @@ class Fields {
 	 * @param string $key    Field id.
 	 * @param mixed  $value  Value.
 	 * @param string $group  Group.
-	 * @param object $object Order or customer.
+	 * @param object $wc_object Order or customer.
 	 */
-	public static function copy_block_value( $key, $value, $group, $object ) {
-		if ( ! $object instanceof \WC_Order ) {
+	public static function copy_block_value( $key, $value, $group, $wc_object ) {
+		if ( ! $wc_object instanceof \WC_Order ) {
 			return;
 		}
 		foreach ( self::defs() as $meta => $def ) {
@@ -198,7 +198,7 @@ class Fields {
 				if ( 'einvoy_vat_id' === $meta ) {
 					$value = Endpoint::clean_vat( $value );
 				}
-				$object->update_meta_data( '_billing_' . $meta, $value );
+				$wc_object->update_meta_data( '_billing_' . $meta, $value );
 			}
 		}
 	}

@@ -241,7 +241,7 @@ class Model {
 		$i          = 0;
 		foreach ( $m['lines'] as $k => $l ) {
 			++$i;
-			$l = array_merge(
+			$l             = array_merge(
 				array(
 					'id'          => (string) $i,
 					'name'        => '',
@@ -270,7 +270,7 @@ class Model {
 				$l['quantity']   = -$qty;
 				$l['unit_price'] = self::decimal( abs( ( $l['net_cents'] / 100 ) / $qty ), 4 );
 			}
-			$line_total     += (int) $l['net_cents'];
+			$line_total      += (int) $l['net_cents'];
 			$m['lines'][ $k ] = $l;
 			$add( $l['category'], $l['rate'], (int) $l['net_cents'] );
 		}
@@ -295,7 +295,7 @@ class Model {
 		$breakdown = array();
 		ksort( $groups );
 		foreach ( $groups as $g ) {
-			$tax = 'S' === $g['category'] ? (int) round( $g['taxable'] * $g['rate'] / 100 ) : 0;
+			$tax  = 'S' === $g['category'] ? (int) round( $g['taxable'] * $g['rate'] / 100 ) : 0;
 			$vat += $tax;
 			$ex   = isset( $m['exemptions'][ $g['category'] ] ) ? (array) $m['exemptions'][ $g['category'] ] : self::exemption( $g['category'] );
 			if ( 'S' === $g['category'] || 'Z' === $g['category'] ) {
@@ -418,6 +418,9 @@ class Model {
 		}
 		if ( array_intersect( $cats, array( 'AE', 'K' ) ) && '' === $b['vat_id'] ) {
 			$err( 'BR-AE-02', __( 'Reverse charge and intra-community supply need the buyer\'s VAT ID.', 'einvoy' ) );
+		}
+		if ( in_array( 'K', $cats, true ) && '' === $m['delivery']['date'] ) {
+			$err( 'BR-IC-11', __( 'An intra-community supply needs the delivery date.', 'einvoy' ) );
 		}
 		if ( in_array( $m['payment']['code'], array( '30', '58' ), true ) && '' === $m['payment']['iban'] ) {
 			$err( 'BR-61', __( 'Bank transfer needs your IBAN (Einvoy settings, Payment).', 'einvoy' ) );

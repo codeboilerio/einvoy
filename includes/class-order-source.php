@@ -84,8 +84,12 @@ class Order_Source {
 		}
 		$m['payment'] = self::payment( $order, $number, $s );
 
+		// Date of supply (BT-72): when the order was completed, else paid, else placed. Required for
+		// intra-community supplies (BR-IC-11) and by German invoicing law (Leistungsdatum).
+		$supplied      = $order->get_date_completed() ? $order->get_date_completed() : ( $order->get_date_paid() ? $order->get_date_paid() : $order->get_date_created() );
+		$m['delivery'] = array( 'date' => $supplied ? $supplied->date_i18n( 'Y-m-d' ) : $date );
 		if ( $order->has_shipping_address() ) {
-			$m['delivery'] = array(
+			$m['delivery'] += array(
 				'name'    => trim( $order->get_shipping_company() ) ? $order->get_shipping_company() : $order->get_formatted_shipping_full_name(),
 				'address' => array(
 					'line1'    => $order->get_shipping_address_1(),

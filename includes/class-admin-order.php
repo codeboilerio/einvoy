@@ -149,23 +149,23 @@ class Admin_Order {
 	 * An action link styled as a button.
 	 *
 	 * @param \WC_Order $order Order.
-	 * @param string    $do    Action.
+	 * @param string    $act   Action.
 	 * @param string    $label Label.
-	 * @param string    $class Extra class.
+	 * @param string    $css   Extra class.
 	 */
-	private static function button( $order, $do, $label, $class ) {
+	private static function button( $order, $act, $label, $css ) {
 		$url = wp_nonce_url(
 			add_query_arg(
 				array(
 					'action' => 'einvoy_order_action',
-					'do'     => $do,
+					'do'     => $act,
 					'order'  => $order->get_id(),
 				),
 				admin_url( 'admin-post.php' )
 			),
 			'einvoy_order_' . $order->get_id()
 		);
-		echo '<p><a class="button ' . esc_attr( $class ) . '" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a></p>';
+		echo '<p><a class="button ' . esc_attr( $css ) . '" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a></p>';
 	}
 
 	/**
@@ -231,7 +231,7 @@ class Admin_Order {
 	/**
 	 * Orders list cell.
 	 *
-	 * @param string       $col           Column.
+	 * @param string        $col           Column.
 	 * @param int|\WC_Order $post_or_order Post id or order.
 	 */
 	public static function cell( $col, $post_or_order ) {

@@ -128,7 +128,10 @@ class Ubl {
 			$x->add( $pt, 'cbc:Note', $m['payment_terms'] );
 		}
 
-		foreach ( array( 'allowances' => 'false', 'charges' => 'true' ) as $key => $flag ) {
+		foreach ( array(
+			'allowances' => 'false',
+			'charges'    => 'true',
+		) as $key => $flag ) {
 			foreach ( $m[ $key ] as $ac ) {
 				$a = $x->add( $r, 'cac:AllowanceCharge' );
 				$x->add( $a, 'cbc:ChargeIndicator', $flag );
@@ -189,16 +192,16 @@ class Ubl {
 	/**
 	 * A tax category element.
 	 *
-	 * @param \DOMElement $parent  Parent.
+	 * @param \DOMElement $node  Parent.
 	 * @param string      $name    Element name.
 	 * @param string      $cat     Category code.
 	 * @param float       $rate    Rate.
 	 * @param string      $ex_code Exemption reason code.
 	 * @param string      $ex_text Exemption reason.
 	 */
-	private function category( \DOMElement $parent, $name, $cat, $rate, $ex_code = '', $ex_text = '' ) {
+	private function category( \DOMElement $node, $name, $cat, $rate, $ex_code = '', $ex_text = '' ) {
 		$x = $this->x;
-		$c = $x->add( $parent, $name );
+		$c = $x->add( $node, $name );
 		$x->add( $c, 'cbc:ID', $cat );
 		if ( 'O' !== $cat ) {
 			$x->add( $c, 'cbc:Percent', Model::decimal( $rate, 2 ) );

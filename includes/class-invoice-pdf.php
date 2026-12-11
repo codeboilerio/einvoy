@@ -189,7 +189,7 @@ class Invoice_Pdf {
 			__( 'Due date', 'einvoy' )         => Model::CREDIT_NOTE === $m['type'] ? '' : $this->date( $m['due_date'] ),
 			__( 'Delivery date', 'einvoy' )    => $this->date( $m['delivery']['date'] ),
 			__( 'Order', 'einvoy' )            => isset( $m['order_number'] ) ? (string) $m['order_number'] : '',
-			__( 'Buyer reference', 'einvoy' )  => $m['buyer_reference'] !== ( isset( $m['order_number'] ) ? (string) $m['order_number'] : '' ) ? $m['buyer_reference'] : '',
+			__( 'Buyer reference', 'einvoy' )  => ( isset( $m['order_number'] ) ? (string) $m['order_number'] : '' ) !== $m['buyer_reference'] ? $m['buyer_reference'] : '',
 			__( 'Corrects invoice', 'einvoy' ) => ! empty( $m['preceding']['number'] ) ? $m['preceding']['number'] : '',
 		);
 		$my   = 84;

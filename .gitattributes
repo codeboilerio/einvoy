@@ -2,6 +2,9 @@
 *.png binary
 *.jpg binary
 *.woff2 binary
+*.ttf binary
+*.icc binary
+*.pdf binary
 
 # Not shipped in the plugin zip
 /.github export-ignore

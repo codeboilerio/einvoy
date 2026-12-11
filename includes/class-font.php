@@ -72,13 +72,13 @@ class Font {
 		$this->data = $data;
 		$n          = $this->u16( 4 );
 		for ( $i = 0; $i < $n; $i++ ) {
-			$o                  = 12 + 16 * $i;
-			$tag                = substr( $data, $o, 4 );
+			$o                    = 12 + 16 * $i;
+			$tag                  = substr( $data, $o, 4 );
 			$this->tables[ $tag ] = array( $this->u32( $o + 8 ), $this->u32( $o + 12 ) );
 		}
 		foreach ( array( 'head', 'hhea', 'hmtx', 'cmap', 'glyf', 'loca', 'maxp' ) as $req ) {
 			if ( ! isset( $this->tables[ $req ] ) ) {
-				throw new \RuntimeException( 'Font has no ' . $req . ' table.' );
+				throw new \RuntimeException( esc_html( 'Font has no ' . $req . ' table.' ) );
 			}
 		}
 		$this->read_metrics();
@@ -130,16 +130,16 @@ class Font {
 	 * Read head, hhea, hmtx, OS/2, post and name.
 	 */
 	private function read_metrics() {
-		$h     = $this->t( 'head' );
-		$units = $this->u16( $h + 18 );
-		$bbox  = array( $this->s16( $h + 36 ), $this->s16( $h + 38 ), $this->s16( $h + 40 ), $this->s16( $h + 42 ) );
-		$hh    = $this->t( 'hhea' );
-		$asc   = $this->s16( $hh + 4 );
-		$desc  = $this->s16( $hh + 6 );
-		$nhm   = $this->u16( $hh + 34 );
+		$h      = $this->t( 'head' );
+		$units  = $this->u16( $h + 18 );
+		$bbox   = array( $this->s16( $h + 36 ), $this->s16( $h + 38 ), $this->s16( $h + 40 ), $this->s16( $h + 42 ) );
+		$hh     = $this->t( 'hhea' );
+		$asc    = $this->s16( $hh + 4 );
+		$desc   = $this->s16( $hh + 6 );
+		$nhm    = $this->u16( $hh + 34 );
 		$glyphs = $this->u16( $this->t( 'maxp' ) + 4 );
-		$hm    = $this->t( 'hmtx' );
-		$last  = 0;
+		$hm     = $this->t( 'hmtx' );
+		$last   = 0;
 		for ( $g = 0; $g < $glyphs; $g++ ) {
 			if ( $g < $nhm ) {
 				$last = $this->u16( $hm + 4 * $g );
@@ -245,8 +245,8 @@ class Font {
 			}
 			return;
 		}
-		$segx2 = $this->u16( $best + 6 );
-		$ends  = $best + 14;
+		$segx2  = $this->u16( $best + 6 );
+		$ends   = $best + 14;
 		$starts = $ends + $segx2 + 2;
 		$deltas = $starts + $segx2;
 		$ranges = $deltas + $segx2;
@@ -383,9 +383,7 @@ class Font {
 				$s         = $off( $g );
 				$e         = $off( $g + 1 );
 				$new_glyf .= substr( $this->data, $glyf + $s, max( 0, $e - $s ) );
-				while ( strlen( $new_glyf ) % 4 ) {
-					$new_glyf .= "\0";
-				}
+				$new_glyf .= str_repeat( "\0", ( 4 - strlen( $new_glyf ) % 4 ) % 4 );
 			}
 		}
 		$new_loca .= pack( 'N', strlen( $new_glyf ) );
@@ -404,21 +402,19 @@ class Font {
 		$out['head'] = substr_replace( $out['head'], pack( 'n', 1 ), 50, 2 );
 		$out['head'] = substr_replace( $out['head'], pack( 'N', 0 ), 8, 4 );
 
-		$num   = count( $out );
-		$es    = (int) floor( log( $num, 2 ) );
-		$sr    = ( 1 << $es ) * 16;
-		$font  = pack( 'Nnnnn', 0x00010000, $num, $sr, $es, $num * 16 - $sr );
-		$dir   = '';
-		$body  = '';
-		$pos   = 12 + 16 * $num;
+		$num  = count( $out );
+		$es   = (int) floor( log( $num, 2 ) );
+		$sr   = ( 1 << $es ) * 16;
+		$font = pack( 'Nnnnn', 0x00010000, $num, $sr, $es, $num * 16 - $sr );
+		$dir  = '';
+		$body = '';
+		$pos  = 12 + 16 * $num;
 		foreach ( $out as $tag => $bytes ) {
-			$len = strlen( $bytes );
-			while ( strlen( $bytes ) % 4 ) {
-				$bytes .= "\0";
-			}
-			$dir  .= $tag . pack( 'NNN', self::checksum( $bytes ), $pos, $len );
-			$body .= $bytes;
-			$pos  += strlen( $bytes );
+			$len    = strlen( $bytes );
+			$bytes .= str_repeat( "\0", ( 4 - strlen( $bytes ) % 4 ) % 4 );
+			$dir   .= $tag . pack( 'NNN', self::checksum( $bytes ), $pos, $len );
+			$body  .= $bytes;
+			$pos   += strlen( $bytes );
 		}
 		$font .= $dir . $body;
 		$adj   = ( 0xB1B0AFBA - self::checksum( $font ) ) & 0xFFFFFFFF;
@@ -439,10 +435,8 @@ class Font {
 	 * @return int
 	 */
 	private static function checksum( $bytes ) {
-		while ( strlen( $bytes ) % 4 ) {
-			$bytes .= "\0";
-		}
-		$sum = 0;
+		$bytes .= str_repeat( "\0", ( 4 - strlen( $bytes ) % 4 ) % 4 );
+		$sum    = 0;
 		foreach ( unpack( 'N*', $bytes ) as $v ) {
 			$sum = ( $sum + $v ) & 0xFFFFFFFF;
 		}

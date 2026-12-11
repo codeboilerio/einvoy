@@ -36,10 +36,10 @@ class Numbering {
 	/**
 	 * Next number in a series, formatted.
 	 *
-	 * @param string   $series  Series key (invoice; Pro adds credit_note and others).
-	 * @param string   $format  Format with {number}, {year}, {yy}, {month}, {order}.
-	 * @param int      $padding Digits for {number}.
-	 * @param bool     $yearly  Start again at 1 each year.
+	 * @param string    $series  Series key (invoice; Pro adds credit_note and others).
+	 * @param string    $format  Format with {number}, {year}, {yy}, {month}, {order}.
+	 * @param int       $padding Digits for {number}.
+	 * @param bool      $yearly  Start again at 1 each year.
 	 * @param \WC_Order $order  Order, for {order}.
 	 * @return string
 	 */

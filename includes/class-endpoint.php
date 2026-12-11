@@ -114,7 +114,7 @@ class Endpoint {
 	 * @return string
 	 */
 	public static function vat_country( $vat ) {
-		$cc = substr( self::clean_vat( $vat ), 0, 2 );
+		$cc  = substr( self::clean_vat( $vat ), 0, 2 );
 		$map = array(
 			'EL' => 'GR',
 			'XI' => 'GB',

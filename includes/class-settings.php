@@ -190,9 +190,9 @@ class Settings {
 	 * @return array
 	 */
 	public static function seller() {
-		$s    = self::all();
-		$vat  = Endpoint::clean_vat( $s['seller_vat_id'] );
-		$ep   = Endpoint::parse( $s['seller_peppol_id'] );
+		$s   = self::all();
+		$vat = Endpoint::clean_vat( $s['seller_vat_id'] );
+		$ep  = Endpoint::parse( $s['seller_peppol_id'] );
 		if ( '' === $ep[0] && '' !== $vat ) {
 			$ep = Endpoint::from_vat( $vat );
 		}
