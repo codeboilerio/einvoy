@@ -172,7 +172,8 @@ class Settings {
 	 * @param array $values Values.
 	 */
 	public static function save( array $values ) {
-		update_option( self::OPTION, array_merge( self::all(), $values ), false );
+		$saved = get_option( self::OPTION, array() );
+		update_option( self::OPTION, array_merge( is_array( $saved ) ? $saved : array(), $values ), false );
 		self::$cache = null;
 	}
 
