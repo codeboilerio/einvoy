@@ -53,9 +53,8 @@ class Account {
 			return;
 		}
 		$formats = Settings::formats();
-		echo '<section class="einvoy-account"><h2>' . esc_html__( 'Invoice', 'einvoy' ) . '</h2><p>';
 		/* translators: %s: invoice number. */
-		echo esc_html( sprintf( __( 'Invoice %s', 'einvoy' ), $m['number'] ) ) . '</p><ul>';
+		echo '<section class="einvoy-account"><h2>' . esc_html( sprintf( __( 'Invoice %s', 'einvoy' ), $m['number'] ) ) . '</h2><ul>';
 		foreach ( Documents::available( $m ) as $f ) {
 			echo '<li><a href="' . esc_url( Documents::url( $order, $f, false ) ) . '">' . esc_html( $formats[ $f ]['label'] ) . '</a></li>';
 		}
