@@ -27,19 +27,19 @@ class Fields {
 				'setting'     => 'field_vat',
 				'block'       => 'einvoy/vat-id',
 				'label'       => __( 'VAT ID', 'einvoy' ),
-				'placeholder' => __( 'For business purchases, e.g. BE0123456789', 'einvoy' ),
+				'placeholder' => __( 'For business purchases, e.g. BE0123456789…', 'einvoy' ),
 			),
 			'einvoy_buyer_ref' => array(
 				'setting'     => 'field_buyer_ref',
 				'block'       => 'einvoy/buyer-reference',
 				'label'       => __( 'Purchase order or Leitweg-ID', 'einvoy' ),
-				'placeholder' => __( 'Your reference, printed on the invoice', 'einvoy' ),
+				'placeholder' => __( 'Your reference, e.g. PO-1234…', 'einvoy' ),
 			),
 			'einvoy_peppol_id' => array(
 				'setting'     => 'field_peppol',
 				'block'       => 'einvoy/peppol-id',
 				'label'       => __( 'Peppol ID', 'einvoy' ),
-				'placeholder' => __( 'e.g. 0208:0123456789', 'einvoy' ),
+				'placeholder' => __( 'e.g. 0208:0123456789…', 'einvoy' ),
 			),
 		);
 	}

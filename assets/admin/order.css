@@ -14,3 +14,6 @@
 .einvoy-total { border-top: 1px solid #dcdcde; padding-top: 8px; }
 .einvoy-none { color: #8c8f94; }
 .column-einvoy { width: 10ch; }
+
+/* Amounts line up. */
+.einvoy-box, .column-einvoy_invoice { font-variant-numeric: tabular-nums; }
