@@ -53,9 +53,9 @@ class Fields {
 		add_action( 'woocommerce_init', array( __CLASS__, 'register_block_fields' ) );
 		add_action( 'woocommerce_set_additional_field_value', array( __CLASS__, 'copy_block_value' ), 10, 4 );
 		add_filter( 'woocommerce_admin_billing_fields', array( __CLASS__, 'admin' ) );
-		add_filter( 'woocommerce_order_formatted_billing_address', array( __CLASS__, 'address' ), 10, 2 );
-		add_filter( 'woocommerce_formatted_address_replacements', array( __CLASS__, 'replacements' ), 10, 2 );
-		add_filter( 'woocommerce_localisation_address_formats', array( __CLASS__, 'formats' ) );
+		// Appended to the formatted address, not added to the address formats: the block checkout formats
+		// addresses in the browser and would show an unknown placeholder as text.
+		add_filter( 'woocommerce_order_get_formatted_billing_address', array( __CLASS__, 'address' ), 10, 3 );
 	}
 
 	/**
@@ -220,47 +220,22 @@ class Fields {
 	}
 
 	/**
-	 * Add the VAT ID to the formatted billing address.
+	 * Add the VAT ID under the formatted billing address (admin, emails, thank-you page, My Account).
 	 *
-	 * @param array     $address Address parts.
+	 * @param string    $address Formatted address HTML.
+	 * @param array     $raw     Address parts.
 	 * @param \WC_Order $order   Order.
-	 * @return array
+	 * @return string
 	 */
-	public static function address( $address, $order ) {
-		if ( $order instanceof \WC_Order ) {
-			$address['einvoy_vat_id'] = Order_Source::buyer_vat( $order );
+	public static function address( $address, $raw, $order ) {
+		if ( ! $order instanceof \WC_Order || '' === (string) $address ) {
+			return $address;
 		}
-		return $address;
-	}
-
-	/**
-	 * Replacement for {einvoy_vat_id}.
-	 *
-	 * @param array $replace Replacements.
-	 * @param array $args    Address.
-	 * @return array
-	 */
-	public static function replacements( $replace, $args ) {
-		$replace['{einvoy_vat_id}'] = ! empty( $args['einvoy_vat_id'] ) ? sprintf(
-			/* translators: %s: VAT ID. */
-			__( 'VAT ID: %s', 'einvoy' ),
-			$args['einvoy_vat_id']
-		) : '';
-		return $replace;
-	}
-
-	/**
-	 * Put {einvoy_vat_id} under {company} in every address format.
-	 *
-	 * @param array $formats Formats.
-	 * @return array
-	 */
-	public static function formats( $formats ) {
-		foreach ( $formats as $country => $format ) {
-			if ( false === strpos( $format, '{einvoy_vat_id}' ) ) {
-				$formats[ $country ] = $format . "\n{einvoy_vat_id}";
-			}
+		$vat = Order_Source::buyer_vat( $order );
+		if ( '' === (string) $vat ) {
+			return $address;
 		}
-		return $formats;
+		/* translators: %s: VAT ID. */
+		return $address . '<br/>' . esc_html( sprintf( __( 'VAT ID: %s', 'einvoy' ), $vat ) );
 	}
 }
