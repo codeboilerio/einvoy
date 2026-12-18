@@ -30,7 +30,10 @@ else
 fi
 mkdir -p "$SITE/wp-content/plugins/einvoy"
 git -C "$REPO" archive HEAD | tar -x -C "$SITE/wp-content/plugins/einvoy"
-wpc plugin activate einvoy --debug=bootstrap 2>&1 | grep -iv "^Debug (bootstrap)" || true
+# WooCommerce redirects to its setup wizard on the first admin load, which stops wp-cli.
+wpc transient delete _wc_activation_redirect || true
+wpc option update woocommerce_onboarding_profile '{"skipped":true}' --format=json
+wpc plugin activate einvoy
 wpc plugin list
 cat "$SITE/wp-content/debug.log" 2>/dev/null || true
 wpc plugin is-active einvoy
