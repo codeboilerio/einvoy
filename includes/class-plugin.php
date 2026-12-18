@@ -22,7 +22,7 @@ class Plugin {
 			add_action( 'admin_notices', array( __CLASS__, 'needs_woocommerce' ) );
 			return;
 		}
-		if ( ! class_exists( 'DOMDocument' ) || ! function_exists( 'mb_ord' ) ) {
+		if ( ! class_exists( 'DOMDocument' ) || ! function_exists( 'mb_convert_encoding' ) ) {
 			add_action( 'admin_notices', array( __CLASS__, 'needs_extensions' ) );
 			return;
 		}

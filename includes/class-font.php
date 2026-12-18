@@ -282,7 +282,7 @@ class Font {
 		$out = array();
 		$cps = preg_split( '//u', (string) $text, -1, PREG_SPLIT_NO_EMPTY );
 		foreach ( (array) $cps as $ch ) {
-			$cp = mb_ord( $ch, 'UTF-8' );
+			$cp = self::ord( $ch );
 			if ( 0x00A0 === $cp || 0x202F === $cp ) {
 				$cp = 0x20;
 			}
@@ -309,7 +309,7 @@ class Font {
 		$w   = 0;
 		$cps = preg_split( '//u', (string) $text, -1, PREG_SPLIT_NO_EMPTY );
 		foreach ( (array) $cps as $ch ) {
-			$cp  = mb_ord( $ch, 'UTF-8' );
+			$cp  = self::ord( $ch );
 			$gid = isset( $this->cmap[ $cp ] ) ? $this->cmap[ $cp ] : ( isset( $this->cmap[63] ) ? $this->cmap[63] : 0 );
 			$w  += $this->advance[ $gid ];
 		}
@@ -441,5 +441,16 @@ class Font {
 			$sum = ( $sum + $v ) & 0xFFFFFFFF;
 		}
 		return $sum;
+	}
+
+	/**
+	 * Code point of one UTF-8 character.
+	 *
+	 * @param string $ch Character.
+	 * @return int
+	 */
+	public static function ord( $ch ) {
+		$u = unpack( 'N', mb_convert_encoding( $ch, 'UCS-4BE', 'UTF-8' ) );
+		return $u ? (int) $u[1] : 0;
 	}
 }

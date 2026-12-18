@@ -412,7 +412,7 @@ class Pdf {
 		foreach ( array_chunk( $gids, 100 ) as $chunk ) {
 			$cmap .= count( $chunk ) . " beginbfchar\n";
 			foreach ( $chunk as $g ) {
-				$u     = mb_convert_encoding( mb_chr( $f->used[ $g ], 'UTF-8' ), 'UTF-16BE', 'UTF-8' );
+				$u     = mb_convert_encoding( pack( 'N', $f->used[ $g ] ), 'UTF-16BE', 'UCS-4BE' );
 				$cmap .= sprintf( '<%04X> <%s>', $g, strtoupper( bin2hex( $u ) ) ) . "\n";
 			}
 			$cmap .= "endbfchar\n";

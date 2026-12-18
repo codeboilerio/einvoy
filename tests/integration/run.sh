@@ -30,7 +30,9 @@ else
 fi
 mkdir -p "$SITE/wp-content/plugins/einvoy"
 git -C "$REPO" archive HEAD | tar -x -C "$SITE/wp-content/plugins/einvoy"
+ls -la "$SITE/wp-content/plugins/einvoy"
 wpc plugin activate einvoy
+wpc plugin list
 wpc eval 'echo "WordPress " . get_bloginfo( "version" ) . ", WooCommerce " . WC()->version . ", PHP " . PHP_VERSION . "\n";'
 
 wpc eval-file "$REPO/tests/integration/shop.php"

@@ -43,12 +43,15 @@ class Order_Source {
 	/**
 	 * Raw model input for an order (not finalized).
 	 *
-	 * @param \WC_Order $order  Order.
-	 * @param string    $number Invoice number.
-	 * @param string    $date   Issue date, Y-m-d.
+	 * @param \WC_Order             $order  Order.
+	 * @param string                $number Invoice number.
+	 * @param string                $date   Issue date, Y-m-d.
+	 * @param \WC_Order_Refund|null $refund A refund of this order: build a credit note from its items.
 	 * @return array
 	 */
-	public static function build( $order, $number, $date ) {
+	public static function build( $order, $number, $date, $refund = null ) {
+		$src      = $refund ? $refund : $order;
+		$sign     = $refund ? -1 : 1;
 		$s        = Settings::all();
 		$seller   = Settings::seller();
 		$buyer    = self::buyer( $order );
@@ -70,14 +73,14 @@ class Order_Source {
 			'allowances'           => array(),
 			'charges'              => array(),
 			'exemptions'           => array(),
-			'expected_total_cents' => Model::cents( $order->get_total() ),
+			'expected_total_cents' => $sign * Model::cents( $src->get_total() ),
 			'display'              => array(
 				'decimal'  => wc_get_price_decimal_separator(),
 				'thousand' => wc_get_price_thousand_separator(),
 			),
 		);
 
-		$paid      = null !== $order->get_date_paid() && Settings::on( 'paid_as_prepaid' );
+		$paid      = ! $refund && null !== $order->get_date_paid() && Settings::on( 'paid_as_prepaid' );
 		$m['paid'] = $paid;
 		if ( ! $paid && (int) $s['due_days'] > 0 ) {
 			$m['due_date'] = gmdate( 'Y-m-d', strtotime( $date . ' +' . (int) $s['due_days'] . ' days' ) );
@@ -106,9 +109,9 @@ class Order_Source {
 		$ctx    = self::zero_context( $seller, $buyer, $s );
 		$reason = array();
 
-		foreach ( $order->get_items( 'line_item' ) as $item ) {
+		foreach ( $src->get_items( 'line_item' ) as $item ) {
 			$product = $item->get_product();
-			$qty     = (float) $item->get_quantity();
+			$qty     = abs( (float) $item->get_quantity() );
 			if ( 0.0 === $qty ) {
 				continue;
 			}
@@ -119,14 +122,14 @@ class Order_Source {
 				'description' => self::meta_text( $item ),
 				'sku'         => $product ? (string) $product->get_sku() : '',
 				'quantity'    => $qty,
-				'net_cents'   => Model::cents( $item->get_total() ),
+				'net_cents'   => $sign * Model::cents( $item->get_total() ),
 				'category'    => $cat,
 				'rate'        => $rate,
 			);
 			$reason[ $cat ]     = true;
 		}
 
-		foreach ( $order->get_items( 'shipping' ) as $item ) {
+		foreach ( $src->get_items( 'shipping' ) as $item ) {
 			if ( 0.0 === (float) $item->get_total() && 0.0 === (float) $item->get_total_tax() ) {
 				continue;
 			}
@@ -136,15 +139,15 @@ class Order_Source {
 				/* translators: %s: shipping method name. */
 				'name'      => sprintf( __( 'Shipping: %s', 'einvoy' ), wp_strip_all_tags( $item->get_name() ) ),
 				'quantity'  => 1,
-				'net_cents' => Model::cents( $item->get_total() ),
+				'net_cents' => $sign * Model::cents( $item->get_total() ),
 				'category'  => $cat,
 				'rate'      => $rate,
 			);
 			$reason[ $cat ]     = true;
 		}
 
-		foreach ( $order->get_items( 'fee' ) as $item ) {
-			$total              = (float) $item->get_total();
+		foreach ( $src->get_items( 'fee' ) as $item ) {
+			$total              = $sign * (float) $item->get_total();
 			list( $cat, $rate ) = self::category( $item, $rates, $ctx );
 			if ( $total < 0 ) {
 				$m['allowances'][] = array(
@@ -175,6 +178,29 @@ class Order_Source {
 		}
 		if ( 'small' === $ctx['mode'] && '' !== trim( (string) $s['small_business_reason'] ) ) {
 			$m['exemptions']['E'] = array( '', $s['small_business_reason'] );
+		}
+
+		if ( $refund ) {
+			$m['type']            = Model::CREDIT_NOTE;
+			$m['due_date']        = '';
+			$m['payment']['code'] = '30' === $m['payment']['code'] || '58' === $m['payment']['code'] ? $m['payment']['code'] : '1';
+			if ( ! $m['lines'] ) {
+				// A refund of an amount only: one line at the order's main VAT rate.
+				$main = array( 'S', 0.0 );
+				foreach ( $order->get_items( 'line_item' ) as $item ) {
+					$main = self::category( $item, $rates, $ctx );
+					break;
+				}
+				$gross        = Model::cents( abs( (float) $refund->get_amount() ) );
+				$m['lines'][] = array(
+					'id'        => (string) $refund->get_id(),
+					'name'      => '' !== trim( (string) $refund->get_reason() ) ? wp_strip_all_tags( $refund->get_reason() ) : __( 'Refund', 'einvoy' ),
+					'quantity'  => 1,
+					'net_cents' => (int) round( $gross / ( 1 + (float) $main[1] / 100 ) ),
+					'category'  => $main[0],
+					'rate'      => $main[1],
+				);
+			}
 		}
 
 		$note = trim( (string) $order->get_customer_note() );
