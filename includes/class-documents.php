@@ -241,6 +241,12 @@ class Documents {
 		if ( current_user_can( 'edit_shop_orders' ) || current_user_can( 'manage_woocommerce' ) ) {
 			return true;
 		}
+		if ( $order instanceof \WC_Order_Refund ) {
+			$order = wc_get_order( $order->get_parent_id() );
+			if ( ! $order ) {
+				return false;
+			}
+		}
 		$uid = get_current_user_id();
 		return $uid > 0 && (int) $order->get_customer_id() === $uid;
 	}
