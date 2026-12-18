@@ -82,6 +82,10 @@ class Order_Source {
 
 		$paid      = ! $refund && null !== $order->get_date_paid() && Settings::on( 'paid_as_prepaid' );
 		$m['paid'] = $paid;
+		if ( $paid ) {
+			// Terms like "payable within 14 days" contradict an amount due of zero.
+			$m['payment_terms'] = __( 'Paid in full. Thank you.', 'einvoy' );
+		}
 		if ( ! $paid && (int) $s['due_days'] > 0 ) {
 			$m['due_date'] = gmdate( 'Y-m-d', strtotime( $date . ' +' . (int) $s['due_days'] . ' days' ) );
 		}
